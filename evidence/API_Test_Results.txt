@@ -1,0 +1,49 @@
+﻿Student Course API test evidence - 2026-12-28T14:08:12
+
+01 GET all courses
+GET http://localhost:5050/api/courses
+Expected HTTP 200; actual HTTP 200
+Response: [{"id":1,"code":"CMPS101","title":"Introduction to Programming","credits":3,"instructor":"Professor Rivera"},{"id":2,"code":"CMPS205","title":"Data Structures","credits":3,"instructor":"Professor Chen"},{"id":3,"code":"CMPS310","title":"Database Systems","credits":3,"instructor":"Professor Patel"},{"id":4,"code":"CMPS360","title":"Web Programming","credits":3,"instructor":"Professor Smith"},{"id":5,"code":"CMPS460","title":"Mobile Application Development","credits":3,"instructor":"Professor Brooks"}]
+PASS
+
+02 GET existing ID
+GET http://localhost:5050/api/courses/1
+Expected HTTP 200; actual HTTP 200
+Response: {"id":1,"code":"CMPS101","title":"Introduction to Programming","credits":3,"instructor":"Professor Rivera"}
+PASS
+
+03 GET missing ID
+GET http://localhost:5050/api/courses/2147483647
+Expected HTTP 404; actual HTTP 404
+PASS
+
+04 POST valid course
+POST http://localhost:5050/api/courses
+Expected HTTP 201; actual HTTP 201
+Request: {"title":"Software Project","code":"CMPS490","credits":3,"instructor":"Professor Carter"}
+Response: {"id":6,"code":"CMPS490","title":"Software Project","credits":3,"instructor":"Professor Carter"}
+PASS
+
+05 POST invalid title
+POST http://localhost:5050/api/courses
+Expected HTTP 400; actual HTTP 400
+Request: {"title":" ","code":"CMPS491","credits":3,"instructor":"Professor Carter"}
+PASS
+
+06 PUT existing course
+PUT http://localhost:5050/api/courses/6
+Expected HTTP 200; actual HTTP 200
+Request: {"title":"Advanced Software Project","code":"CMPS490","credits":4,"instructor":"Professor Carter"}
+Response: {"id":6,"code":"CMPS490","title":"Advanced Software Project","credits":4,"instructor":"Professor Carter"}
+PASS
+
+07 DELETE existing course
+DELETE http://localhost:5050/api/courses/6
+Expected HTTP 204; actual HTTP 204
+PASS
+
+Additional verification: removed course returns 404
+GET http://localhost:5050/api/courses/6
+Expected HTTP 404; actual HTTP 404
+PASS
+All seven required API status tests passed. Capture browser interface separately.

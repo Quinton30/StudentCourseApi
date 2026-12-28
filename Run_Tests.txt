@@ -1,0 +1,59 @@
+# Run the server in your first terminal:
+# dotnet run --urls http://localhost:5050
+# Open a SECOND PowerShell terminal inside StudentCourseApi.
+# Copy everything BELOW this comment and paste into that second terminal.
+# The script saves real responses to evidence/API_Test_Results.txt.
+$ErrorActionPreference = 'Stop'
+$base = 'http://localhost:5050'
+New-Item -ItemType Directory -Force evidence | Out-Null
+$lines = New-Object 'System.Collections.Generic.List[string]'
+function Write-Evidence([string]$line) {
+    $lines.Add($line)
+    Write-Host $line
+}
+function Test-Request([string]$label, [string]$method, [string]$path, [int]$expected, $body = $null) {
+    $params = @{Uri = "$base$path"; Method = $method; UseBasicParsing = $true}
+    if ($null -ne $body) {
+        $params.ContentType = 'application/json'
+        $params.Body = ($body | ConvertTo-Json -Compress)
+    }
+    $content = ''
+    try {
+        $response = Invoke-WebRequest @params
+        $actual = [int]$response.StatusCode
+        $content = $response.Content
+    } catch {
+        if ($null -eq $_.Exception.Response) { throw }
+        $actual = [int]$_.Exception.Response.StatusCode
+        $content = $_.ErrorDetails.Message
+    }
+    Write-Evidence ""
+    Write-Evidence "$label"
+    Write-Evidence "$method $base$path"
+    Write-Evidence "Expected HTTP $expected; actual HTTP $actual"
+    if ($null -ne $body) { Write-Evidence ("Request: " + ($body | ConvertTo-Json -Compress)) }
+    if ($content) { Write-Evidence "Response: $content" }
+    if ($actual -ne $expected) { throw "Unexpected status in $label" }
+    Write-Evidence 'PASS'
+    if ($content -and $actual -lt 300) { return ($content | ConvertFrom-Json) }
+}
+try {
+    Write-Evidence "Student Course API test evidence - $(Get-Date -Format s)"
+    $all = @(Test-Request '01 GET all courses' GET '/api/courses' 200)
+    if ($all.Count -lt 5) { throw 'Expected at least five courses.' }
+    $first = Test-Request '02 GET existing ID' GET "/api/courses/$($all[0].id)" 200
+    if ($first.id -ne $all[0].id) { throw 'Unexpected course ID.' }
+    $null = Test-Request '03 GET missing ID' GET '/api/courses/2147483647' 404
+    $new = Test-Request '04 POST valid course' POST '/api/courses' 201 @{code='CMPS490';title='Software Project';credits=3;instructor='Professor Carter'}
+    $id = $new.id
+    if (-not $id) { throw 'POST did not return an ID.' }
+    $null = Test-Request '05 POST invalid title' POST '/api/courses' 400 @{code='CMPS491';title=' ';credits=3;instructor='Professor Carter'}
+    $updated = Test-Request '06 PUT existing course' PUT "/api/courses/$id" 200 @{code='CMPS490';title='Advanced Software Project';credits=4;instructor='Professor Carter'}
+    if ($updated.title -ne 'Advanced Software Project' -or $updated.credits -ne 4) { throw 'PUT failed to update the course.' }
+    $null = Test-Request '07 DELETE existing course' DELETE "/api/courses/$id" 204
+    $null = Test-Request 'Additional verification: removed course returns 404' GET "/api/courses/$id" 404
+    Write-Evidence 'All seven required API status tests passed. Capture browser interface separately.'
+} finally {
+    $lines | Set-Content -Encoding UTF8 evidence/API_Test_Results.txt
+    Write-Host 'Evidence file: evidence/API_Test_Results.txt'
+}

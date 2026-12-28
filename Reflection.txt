@@ -1,0 +1,9 @@
+Quinton Alexandre
+Survey Programming — Student Course API
+Reflection (draft; revise after actual testing)
+
+This project helped me understand how C# and ASP.NET Core can work together to create a REST API. I learned how to define a course model with typed properties, organize course records in a list, and use HTTP methods to create, retrieve, update, and delete data. Each endpoint has a specific responsibility, and appropriate HTTP status codes make the response easier for a client to understand.
+
+One challenge in the design was determining how to validate submitted information without accepting incomplete course records. The solution was to create a shared validation method that checks whether the course code, title, and instructor contain meaningful text and whether the credit value is between one and six. Both the POST and PUT endpoints use that method to produce consistent error responses. During testing, I will verify that an invalid request returns HTTP 400 and does not change the stored courses.
+
+I also learned how the browser and the server communicate. The HTML page uses JavaScript fetch to request the course list from the ASP.NET Core server. The response is converted from JSON into JavaScript objects and displayed in a table. Keeping the page and API on the same server simplifies communication. This assignment shows how back-end programming and front-end development can be combined into one functional application.
