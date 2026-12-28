@@ -1,9 +1,10 @@
-Quinton Alexandre
-Survey Programming — Student Course API
-Reflection (draft; revise after actual testing)
+**Quinton Alexandre**  
+**Survey Programming – Student Course API**
 
-This project helped me understand how C# and ASP.NET Core can work together to create a REST API. I learned how to define a course model with typed properties, organize course records in a list, and use HTTP methods to create, retrieve, update, and delete data. Each endpoint has a specific responsibility, and appropriate HTTP status codes make the response easier for a client to understand.
+This assignment helped me understand how C# and ASP.NET Core work together to create a REST API. I learned how to define a course model, organize information using collections, and implement GET, POST, PUT, and DELETE endpoints. I also learned how HTTP status codes communicate the results of requests to users and other applications.
 
-One challenge in the design was determining how to validate submitted information without accepting incomplete course records. The solution was to create a shared validation method that checks whether the course code, title, and instructor contain meaningful text and whether the credit value is between one and six. Both the POST and PUT endpoints use that method to produce consistent error responses. During testing, I will verify that an invalid request returns HTTP 400 and does not change the stored courses.
+One challenge I encountered was receiving a 404 error when attempting to access the application in my browser. After reviewing the terminal output, I discovered that the browser was using an incorrect URL containing additional characters. I resolved this issue by entering the correct localhost address, which allowed the course catalog to load successfully.
 
-I also learned how the browser and the server communicate. The HTML page uses JavaScript fetch to request the course list from the ASP.NET Core server. The response is converted from JSON into JavaScript objects and displayed in a table. Keeping the page and API on the same server simplifies communication. This assignment shows how back-end programming and front-end development can be combined into one functional application.
+I also learned how JavaScript communicates with a C# server using the fetch function. The browser requests course information from the API, receives JSON data, and displays it in an organized table. I successfully tested all seven required API operations, including invalid input and missing course IDs.
+
+Overall, this assignment improved my understanding of back-end development, input validation, debugging, and client-server communication. It also gave me additional experience using Visual Studio Code and GitHub to develop and submit programming projects.
